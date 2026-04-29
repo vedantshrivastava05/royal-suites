@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Suites – Your Room</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#1C1A17" />
+  <style>
+    .guest-hero {
+      background: linear-gradient(160deg, var(--charcoal) 0%, #3A3020 100%);
+      padding: 28px 20px 36px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .guest-hero::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 32px;
+      background: var(--cream);
+      border-radius: 32px 32px 0 0;
+    }
+    .hero-pattern {
+      position: absolute; top: 0; right: 0;
+      width: 180px; height: 180px; opacity: 0.05;
+      background-image: repeating-linear-gradient(45deg, var(--gold) 0, var(--gold) 1px, transparent 0, transparent 50%);
+      background-size: 12px 12px;
+    }
+    .room-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(184,151,59,0.2); border: 1px solid rgba(184,151,59,0.4);
+      color: var(--gold-light); padding: 4px 12px; border-radius: 20px;
+      font-size: 13px; font-weight: 500; margin-bottom: 10px;
+    }
+    .guest-name { font-family: var(--font-display); font-size: 30px; color: white; margin-bottom: 4px; }
+    .guest-dates { font-size: 13px; color: rgba(255,255,255,0.55); }
+
+    /* Bill card */
+    .bill-float {
+      background: white; border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 0 16px; margin-top: -8px;
+      position: relative; z-index: 10;
+      box-shadow: 0 4px 20px var(--shadow-md);
+      overflow: hidden;
+    }
+    .bill-header { background: linear-gradient(135deg,var(--gold),var(--gold-light)); padding: 14px 18px; color: white; display: flex; align-items: center; justify-content: space-between; }
+    .bill-header-title { font-family: var(--font-display); font-size: 18px; }
+    .bill-grand { font-size: 24px; font-weight: 700; }
+    .bill-rows { padding: 12px 18px; }
+    .bill-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 14px; }
+    .bill-row + .bill-row { border-top: 1px solid var(--border); }
+    .bill-row-label { color: var(--muted); }
+    .bill-row-val { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
+
+    /* Main */
+    .main { padding: 20px 16px 110px; }
+
+    /* Quick actions */
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .qa-btn {
+      background: white; border: 1.5px solid var(--border); border-radius: var(--radius);
+      padding: 16px 12px; text-align: center; cursor: pointer; transition: all 0.2s;
+    }
+    .qa-btn:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 4px 12px var(--shadow); }
+    .qa-icon { font-size: 28px; margin-bottom: 6px; }
+    .qa-label { font-size: 13px; font-weight: 500; color: var(--dark); }
+    .qa-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Menu */
+    .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .menu-card {
+      background: white; border: 1.5px solid var(--border); border-radius: var(--radius);
+      padding: 12px; cursor: pointer; transition: all 0.2s;
+    }
+    .menu-card:hover { border-color: var(--gold); box-shadow: 0 4px 10px var(--shadow); }
+    .menu-card.selected { border-color: var(--gold); background: var(--gold-pale); }
+    .menu-emoji { font-size: 30px; margin-bottom: 6px; display: block; }
+    .menu-name { font-size: 12px; font-weight: 600; color: var(--dark); line-height: 1.3; margin-bottom: 4px; }
+    .menu-row { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+    .menu-price { font-family: var(--font-display); font-size: 15px; color: var(--gold); font-weight: 600; }
+
+    /* Services */
+    .svc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .svc-card {
+      background: white; border: 1.5px solid var(--border); border-radius: var(--radius);
+      padding: 14px; cursor: pointer; transition: all 0.2s; text-align: center;
+    }
+    .svc-card:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 4px 12px var(--shadow); }
+    .svc-card.selected { border-color: var(--gold); background: var(--gold-pale); }
+    .svc-emoji { font-size: 26px; margin-bottom: 5px; display: block; }
+    .svc-name { font-size: 12px; font-weight: 600; color: var(--dark); margin-bottom: 2px; }
+    .svc-desc { font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+    .svc-price { font-size: 12px; font-weight: 600; color: var(--gold); }
+
+    /* Issue types */
+    .issue-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .issue-btn {
+      padding: 8px 10px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      font-size: 12px; font-weight: 500; cursor: pointer; background: white; color: var(--dark);
+      text-align: center; transition: all 0.2s;
+    }
+    .issue-btn.selected { border-color: var(--gold); background: var(--gold-pale); }
+
+    /* History items */
+    .h-item {
+      background: white; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 14px; margin-bottom: 10px;
+    }
+    .h-item-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .h-item-id { font-size: 12px; font-weight: 600; color: var(--dark); }
+    .h-item-time { font-size: 11px; color: var(--muted); }
+    .h-item-body { font-size: 13px; color: var(--dark); margin-bottom: 4px; }
+    .h-item-note { font-size: 12px; color: var(--muted); }
+    .h-item-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .h-item-total { font-family: var(--font-display); font-size: 17px; color: var(--gold); }
+
+    /* Cart summary row in modal */
+    .cart-summary { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); margin-top: 8px; }
+    .cart-count { font-size: 13px; color: var(--muted); }
+    .cart-total { font-family: var(--font-display); font-size: 20px; color: var(--gold); }
+
+    /* Contact grid */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .contact-item { background: var(--ivory); padding: 12px; border-radius: 8px; text-align: center; }
+    .contact-emoji { font-size: 22px; margin-bottom: 4px; }
+    .contact-label { font-size: 12px; font-weight: 600; color: var(--dark); }
+    .contact-ext { font-size: 13px; color: var(--gold); }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="hotel-header">
+  <a class="hotel-logo" href="/">
+    <div class="hotel-logo-icon">👑</div>
+    <div class="hotel-logo-text">Royal <span>Suites</span></div>
+  </a>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <button onclick="toggleDarkMode()" style="background:none; border:none; font-size:18px; cursor:pointer;" title="Toggle Dark Mode">🌓</button>
+    <div class="conn-status">
+      <span class="conn-dot"></span>
+      <span style="font-size:11px;">Connecting...</span>
+    </div>
+  </div>
+</header>
+
+<!-- Hero -->
+<div class="guest-hero" id="guest-hero">
+  <div class="hero-pattern"></div>
+  <div class="room-chip">🛏 <span id="hero-room">Room —</span></div>
+  <h1 class="guest-name" id="hero-name">Welcome, Guest</h1>
+  <div class="guest-dates" id="hero-dates">Check-in: — &nbsp;|&nbsp; Check-out: —</div>
+</div>
+
+<!-- Bill -->
+<div class="bill-float">
+  <div class="bill-header">
+    <div class="bill-header-title">Total Bill</div>
+    <div class="bill-grand" id="bill-grand">₹0</div>
+  </div>
+  <div class="bill-rows">
+    <div class="bill-row"><span class="bill-row-label">🛏 Room Charges</span><span class="bill-row-val" id="bill-room">₹0</span></div>
+    <div class="bill-row"><span class="bill-row-label">🍽 Food & Beverages</span><span class="bill-row-val" id="bill-food">₹0</span></div>
+    <div class="bill-row"><span class="bill-row-label">🛎 Services</span><span class="bill-row-val" id="bill-svcs">₹0</span></div>
+  </div>
+  <button class="btn btn-gold btn-full" style="border-radius:0 0 var(--radius) var(--radius); padding:16px; font-size:16px;" onclick="checkoutWithRazorpay()">💳 Pay Bill & Checkout</button>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Quick Actions -->
+  <div class="section">
+    <div class="ornament">Services</div>
+    <div class="quick-grid">
+      <div class="qa-btn" onclick="openModal('modal-food')">
+        <div class="qa-icon">🍽</div>
+        <div class="qa-label">Order Food</div>
+        <div class="qa-sub">Room service</div>
+      </div>
+      <div class="qa-btn" onclick="openModal('modal-services')">
+        <div class="qa-icon">🛎</div>
+        <div class="qa-label">Request Service</div>
+        <div class="qa-sub">Housekeeping & more</div>
+      </div>
+      <div class="qa-btn" onclick="openModal('modal-issue')">
+        <div class="qa-icon">🔧</div>
+        <div class="qa-label">Report Issue</div>
+        <div class="qa-sub">We'll fix it fast</div>
+      </div>
+      <div class="qa-btn" onclick="scrollToHistory()">
+        <div class="qa-icon">📋</div>
+        <div class="qa-label">My Activity</div>
+        <div class="qa-sub">View history</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activity History -->
+  <div class="section" id="history-section">
+    <div class="ornament">Your Activity</div>
+    <div data-tab-group="hist">
+      <div class="tab-nav" data-tab-group="hist">
+        <button class="tab-btn active" data-tab="ht-orders" onclick="switchTab('hist','ht-orders')">🍽 Orders</button>
+        <button class="tab-btn" data-tab="ht-svcs" onclick="switchTab('hist','ht-svcs')">🛎 Services</button>
+        <button class="tab-btn" data-tab="ht-issues" onclick="switchTab('hist','ht-issues')">🔧 Issues</button>
+      </div>
+      <div class="tab-content active" data-tab="ht-orders" data-tab-group="hist" id="hist-orders">
+        <div class="empty-state"><div class="empty-state-icon">🍽</div><p>No orders yet.</p></div>
+      </div>
+      <div class="tab-content" data-tab="ht-svcs" data-tab-group="hist" id="hist-svcs">
+        <div class="empty-state"><div class="empty-state-icon">🛎</div><p>No service requests yet.</p></div>
+      </div>
+      <div class="tab-content" data-tab="ht-issues" data-tab-group="hist" id="hist-issues">
+        <div class="empty-state"><div class="empty-state-icon">🔧</div><p>No issues reported.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">📞</div>
+      <div class="card-title">Contact Hotel</div>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-item"><div class="contact-emoji">📞</div><div class="contact-label">Reception</div><div class="contact-ext">Ext. 0</div></div>
+      <div class="contact-item"><div class="contact-emoji">🍽</div><div class="contact-label">Restaurant</div><div class="contact-ext">Ext. 1</div></div>
+      <div class="contact-item"><div class="contact-emoji">🧹</div><div class="contact-label">Housekeeping</div><div class="contact-ext">Ext. 2</div></div>
+      <div class="contact-item"><div class="contact-emoji">🏥</div><div class="contact-label">Emergency</div><div class="contact-ext">Ext. 9</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: FOOD ORDER ============ -->
+<div class="modal-overlay" id="modal-food">
+  <div class="modal modal-lg">
+    <button class="modal-close" onclick="closeModal('modal-food')">✕</button>
+    <h2 class="modal-title">🍽 Order Food</h2>
+    <div data-tab-group="menu">
+      <div class="tab-nav" data-tab-group="menu">
+        <button class="tab-btn active" data-tab="m-food" onclick="switchTab('menu','m-food')">Food</button>
+        <button class="tab-btn" data-tab="m-bev" onclick="switchTab('menu','m-bev')">Beverages</button>
+        <button class="tab-btn" data-tab="m-des" onclick="switchTab('menu','m-des')">Desserts</button>
+      </div>
+      <div class="tab-content active" data-tab="m-food" data-tab-group="menu"><div class="menu-grid" id="mg-food"></div></div>
+      <div class="tab-content" data-tab="m-bev" data-tab-group="menu"><div class="menu-grid" id="mg-beverages"></div></div>
+      <div class="tab-content" data-tab="m-des" data-tab-group="menu"><div class="menu-grid" id="mg-desserts"></div></div>
+    </div>
+    <div class="form-group mt-16">
+      <label>Special Instructions</label>
+      <textarea id="food-note" placeholder="Allergies, spice level, preferences…"></textarea>
+    </div>
+    <div class="cart-summary">
+      <span class="cart-count" id="cart-info">0 items</span>
+      <span class="cart-total" id="cart-total">₹0</span>
+    </div>
+    <button class="btn btn-gold btn-full btn-lg mt-12" id="order-btn" onclick="placeOrder()">🛒 Place Order</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: SERVICES ============ -->
+<div class="modal-overlay" id="modal-services">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-services')">✕</button>
+    <h2 class="modal-title">🛎 Request a Service</h2>
+    <div class="svc-grid" id="svc-grid"></div>
+    <div class="form-group mt-16">
+      <label>Additional Note</label>
+      <textarea id="svc-note" placeholder="Any specific details…"></textarea>
+    </div>
+    <button class="btn btn-gold btn-full mt-12" id="svc-btn" onclick="requestService()" disabled>Select a service above</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: ISSUE ============ -->
+<div class="modal-overlay" id="modal-issue">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-issue')">✕</button>
+    <h2 class="modal-title">🔧 Report an Issue</h2>
+    <p class="text-muted fs-13 mb-16">Our team will respond as soon as possible.</p>
+    <div class="form-group">
+      <label>Issue Type</label>
+      <div class="issue-grid" id="issue-grid"></div>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="issue-desc" placeholder="Please describe the issue…"></textarea>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="submitIssue()">Submit Issue</button>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/utils.js"></script>
+<script>
+  // ---- State ----
+  const ROOM_NO = parseInt(new URLSearchParams(window.location.search).get('room')) || 101;
+  let catalog = null;
+  let cart = {};
+  let selectedSvc = null;
+  let selectedIssueType = null;
+  let roomData = null;
+
+  // ---- Socket.IO ----
+  const socket = io();
+  socket.on('connect', () => {
+    setConnStatus(true);
+    socket.emit('join_room', ROOM_NO);
+  });
+  socket.on('disconnect', () => setConnStatus(false));
+
+  // Real-time updates pushed from staff actions
+  socket.on('order_update', ({ order }) => {
+    updateOrderInHistory(order);
+    showToast(`Order ${order.orderId} is now ${order.status}`, 'info');
+  });
+  socket.on('service_update', ({ service }) => {
+    updateSvcInHistory(service);
+    showToast(`Service ${service.service.name} is now ${service.status}`, 'info');
+  });
+  socket.on('issue_update', ({ issue }) => {
+    updateIssueInHistory(issue);
+    showToast(`Issue "${issue.issueType}" is now ${issue.status}`, 'info');
+  });
+
+  // ---- Dark Mode ----
+  if (localStorage.getItem('rs_dark') === 'true') document.body.classList.add('dark-mode');
+  function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+    localStorage.setItem('rs_dark', document.body.classList.contains('dark-mode'));
+  }
+
+  // ---- Init ----
+  async function init() {
+    try {
+      catalog = await API.get('/catalog');
+      renderMenu();
+      renderServices();
+      renderIssueTypes();
+      await loadRoomData();
+    } catch(e) {
+      showToast('Could not connect to server', 'error');
+    }
+  }
+
+  async function loadRoomData() {
+    try {
+      roomData = await API.get(`/rooms/${ROOM_NO}`);
+      renderHero();
+      renderBill();
+      renderHistory();
+    } catch(e) {
+      console.error(e);
+    }
+  }
+
+  // ---- Hero ----
+  function renderHero() {
+    const r = roomData.room;
+    document.getElementById('hero-room').textContent = `Room ${ROOM_NO}`;
+    document.getElementById('hero-name').textContent = r.guestName ? `Welcome, ${r.guestName.split(' ')[0]}` : 'Welcome, Guest';
+    const ci = r.checkIn ? fmtDate(r.checkIn) : '—';
+    const co = r.checkOut ? fmtDate(r.checkOut) : '—';
+    document.getElementById('hero-dates').innerHTML = `Check-in: ${ci} &nbsp;|&nbsp; Check-out: ${co}`;
+  }
+
+  // ---- Bill ----
+  function renderBill() {
+    const b = roomData.bill;
+    document.getElementById('bill-grand').textContent = fmtCurrency(b.grand);
+    document.getElementById('bill-room').textContent = fmtCurrency(b.roomCharge);
+    document.getElementById('bill-food').textContent = fmtCurrency(b.orderTotal);
+    document.getElementById('bill-svcs').textContent = fmtCurrency(b.serviceTotal);
+  }
+
+  // ---- Menu ----
+  function renderMenu() {
+    ['food', 'beverages', 'desserts'].forEach(cat => {
+      const el = document.getElementById(`mg-${cat}`);
+      el.innerHTML = catalog.menu[cat].map(item => `
+        <div class="menu-card" id="mc-${item.id}">
+          <span class="menu-emoji">${item.emoji}</span>
+          <div class="menu-name">${item.name}</div>
+          <div class="menu-row">
+            <span class="menu-price">${fmtCurrency(item.price)}</span>
+            <div class="qty-control">
+              <button class="qty-btn" onclick="changeQty('${item.id}',-1)">−</button>
+              <span class="qty-num" id="q-${item.id}">0</span>
+              <button class="qty-btn" onclick="changeQty('${item.id}',1)">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    });
+  }
+
+  function changeQty(id, delta) {
+    const allItems = [...catalog.menu.food, ...catalog.menu.beverages, ...catalog.menu.desserts];
+    cart[id] = Math.max(0, (cart[id] || 0) + delta);
+    if (!cart[id]) delete cart[id];
+    document.getElementById(`q-${id}`).textContent = cart[id] || 0;
+    document.getElementById(`mc-${id}`).classList.toggle('selected', !!cart[id]);
+    // update cart summary
+    let count = 0, total = 0;
+    Object.entries(cart).forEach(([cid, qty]) => {
+      const item = allItems.find(i => i.id === cid);
+      if (item) { count += qty; total += item.price * qty; }
+    });
+    document.getElementById('cart-info').textContent = `${count} item${count !== 1 ? 's' : ''}`;
+    document.getElementById('cart-total').textContent = fmtCurrency(total);
+  }
+
+  async function placeOrder() {
+    const allItems = [...catalog.menu.food, ...catalog.menu.beverages, ...catalog.menu.desserts];
+    const items = Object.entries(cart).map(([id, qty]) => {
+      const item = allItems.find(i => i.id === id);
+      return item ? { ...item, qty } : null;
+    }).filter(Boolean);
+    if (!items.length) { showToast('Please add items to your order', 'error'); return; }
+
+    const btn = document.getElementById('order-btn');
+    btn.disabled = true; btn.textContent = 'Placing order…';
+
+    try {
+      const note = document.getElementById('food-note').value;
+      const order = await API.post('/orders', { roomNo: ROOM_NO, items, note });
+      // Reset cart
+      cart = {};
+      allItems.forEach(i => {
+        const q = document.getElementById(`q-${i.id}`);
+        if (q) q.textContent = '0';
+        const mc = document.getElementById(`mc-${i.id}`);
+        if (mc) mc.classList.remove('selected');
+      });
+      document.getElementById('food-note').value = '';
+      document.getElementById('cart-info').textContent = '0 items';
+      document.getElementById('cart-total').textContent = '₹0';
+      closeModal('modal-food');
+      await loadRoomData();
+      showToast('🍽 Order placed! We\'ll deliver to your room.', 'success', 4000);
+    } catch(e) {
+      showToast(e.error || 'Failed to place order', 'error');
+    } finally {
+      btn.disabled = false; btn.textContent = '🛒 Place Order';
+    }
+  }
+
+  // ---- Services ----
+  function renderServices() {
+    const el = document.getElementById('svc-grid');
+    el.innerHTML = catalog.services.map(s => `
+      <div class="svc-card" id="sc-${s.id}" onclick="selectSvc('${s.id}')">
+        <span class="svc-emoji">${s.emoji}</span>
+        <div class="svc-name">${s.name}</div>
+        <div class="svc-desc">${s.description}</div>
+        <div class="svc-price">${s.price ? fmtCurrency(s.price) : 'Free'}</div>
+      </div>
+    `).join('');
+  }
+
+  function selectSvc(id) {
+    selectedSvc = catalog.services.find(s => s.id === id);
+    document.querySelectorAll('.svc-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById(`sc-${id}`).classList.add('selected');
+    const btn = document.getElementById('svc-btn');
+    btn.disabled = false;
+    btn.textContent = `Request ${selectedSvc.emoji} ${selectedSvc.name}`;
+  }
+
+  async function requestService() {
+    if (!selectedSvc) return;
+    const btn = document.getElementById('svc-btn');
+    btn.disabled = true;
+    try {
+      const note = document.getElementById('svc-note').value;
+      await API.post('/services', { roomNo: ROOM_NO, service: selectedSvc, note });
+      selectedSvc = null;
+      document.getElementById('svc-note').value = '';
+      document.querySelectorAll('.svc-card').forEach(c => c.classList.remove('selected'));
+      btn.textContent = 'Select a service above';
+      closeModal('modal-services');
+      await loadRoomData();
+      showToast('🛎 Service requested! Our team is on it.', 'success', 4000);
+    } catch(e) {
+      showToast(e.error || 'Failed to request service', 'error');
+      btn.disabled = false;
+    }
+  }
+
+  // ---- Issues ----
+  function renderIssueTypes() {
+    const el = document.getElementById('issue-grid');
+    el.innerHTML = catalog.issueTypes.map(t => `
+      <button class="issue-btn" onclick="selectIssue(this,'${t}')">${t}</button>
+    `).join('');
+  }
+
+  function selectIssue(btn, type) {
+    selectedIssueType = type;
+    document.querySelectorAll('.issue-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  async function submitIssue() {
+    if (!selectedIssueType) { showToast('Please select an issue type', 'error'); return; }
+    try {
+      const desc = document.getElementById('issue-desc').value;
+      await API.post('/issues', { roomNo: ROOM_NO, issueType: selectedIssueType, description: desc });
+      selectedIssueType = null;
+      document.getElementById('issue-desc').value = '';
+      document.querySelectorAll('.issue-btn').forEach(b => b.classList.remove('selected'));
+      closeModal('modal-issue');
+      await loadRoomData();
+      showToast('🔧 Issue reported. We\'ll fix it ASAP!', 'info', 4000);
+    } catch(e) {
+      showToast(e.error || 'Failed to report issue', 'error');
+    }
+  }
+
+  // ---- History ----
+  function renderHistory() {
+    renderOrderHistory();
+    renderSvcHistory();
+    renderIssueHistory();
+  }
+
+  function renderOrderHistory() {
+    const el = document.getElementById('hist-orders');
+    const orders = (roomData.orders || []).slice().reverse();
+    if (!orders.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🍽</div><p>No orders yet.</p></div>';
+      return;
+    }
+    el.innerHTML = orders.map(o => `
+      <div class="h-item" id="ord-${o._id}">
+        <div class="h-item-header">
+          <div><div class="h-item-id">${o.orderId}</div><div class="h-item-time">${timeSince(o.createdAt)}</div></div>
+          ${statusBadge(o.status)}
+        </div>
+        <div class="h-item-body">${o.items.map(i => `${i.qty}× ${i.name}`).join(', ')}</div>
+        ${o.note ? `<div class="h-item-note">📝 ${o.note}</div>` : ''}
+        <div class="h-item-foot"><span class="h-item-total">${fmtCurrency(o.total)}</span></div>
+      </div>
+    `).join('');
+  }
+
+  function renderSvcHistory() {
+    const el = document.getElementById('hist-svcs');
+    const svcs = (roomData.services || []).slice().reverse();
+    if (!svcs.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🛎</div><p>No service requests yet.</p></div>';
+      return;
+    }
+    el.innerHTML = svcs.map(s => `
+      <div class="h-item" id="svc-${s._id}">
+        <div class="h-item-header">
+          <div><div class="h-item-id">${s.service.emoji} ${s.service.name}</div><div class="h-item-time">${timeSince(s.createdAt)}</div></div>
+          ${statusBadge(s.status)}
+        </div>
+        ${s.note ? `<div class="h-item-note">📝 ${s.note}</div>` : ''}
+        ${s.service.price ? `<div style="color:var(--gold);font-weight:600;font-size:13px;margin-top:4px;">${fmtCurrency(s.service.price)}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  function renderIssueHistory() {
+    const el = document.getElementById('hist-issues');
+    const issues = (roomData.issues || []).slice().reverse();
+    if (!issues.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔧</div><p>No issues reported.</p></div>';
+      return;
+    }
+    el.innerHTML = issues.map(i => `
+      <div class="h-item" id="iss-${i._id}">
+        <div class="h-item-header">
+          <div><div class="h-item-id">${i.issueType}</div><div class="h-item-time">${timeSince(i.createdAt)}</div></div>
+          ${statusBadge(i.status)}
+        </div>
+        ${i.description ? `<div class="h-item-body">${i.description}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  // ---- Live update helpers (socket push) ----
+  function updateOrderInHistory(order) {
+    const el = document.getElementById(`ord-${order._id}`);
+    if (el) {
+      el.querySelector('.badge').outerHTML = statusBadge(order.status);
+      loadRoomData();
+    }
+  }
+  function updateSvcInHistory(svc) { loadRoomData(); }
+  function updateIssueInHistory(issue) { loadRoomData(); }
+
+  // ---- Razorpay Checkout ----
+  function checkoutWithRazorpay() {
+    if (typeof Razorpay === 'undefined') {
+      showToast('Payment Gateway blocked. Please disable your AdBlocker or Brave Shields.', 'error');
+      return;
+    }
+    const totalAmount = roomData.bill.grand;
+    if (totalAmount <= 0) {
+      showToast('No pending bill to pay.', 'info');
+      return;
+    }
+
+    const options = {
+      "key": "rzp_test_SiFwRUTQSFmNqY", // The Test Key provided by User
+      "amount": totalAmount * 100, // Razorpay works in paise
+      "currency": "INR",
+      "name": "Royal Suites",
+      "description": `Checkout Bill for Room ${ROOM_NO}`,
+      "image": "https://cdn-icons-png.flaticon.com/512/3002/3002123.png",
+      "handler": async function (response) {
+        // Upon successful payment
+        showToast('Payment successful! Processing checkout...', 'success');
+        try {
+          await API.post(`/rooms/${ROOM_NO}/pay`, { paymentId: response.razorpay_payment_id });
+          showToast('You have successfully checked out. Thank you for staying with us!', 'success', 6000);
+          setTimeout(() => {
+            window.location.reload();
+          }, 3000);
+        } catch (e) {
+          showToast('Checkout failed. Please contact reception.', 'error');
+        }
+      },
+      "prefill": {
+        "name": roomData.room.guestName || "Guest",
+      },
+      "theme": {
+        "color": "#1C1A17"
+      }
+    };
+    
+    const rzp = new Razorpay(options);
+    rzp.on('payment.failed', function (response){
+      showToast('Payment failed: ' + response.error.description, 'error');
+    });
+    rzp.open();
+  }
+
+  function scrollToHistory() {
+    document.getElementById('history-section').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
+  }
+
+  init();
+</script>
+</body>
+</html>

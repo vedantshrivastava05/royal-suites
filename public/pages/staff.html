@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Suites – Staff Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    /* ---- Login ---- */
+    #login-screen { min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--charcoal); padding:20px; }
+    .login-card { background:white; border-radius:var(--radius-lg); padding:40px 36px; width:100%; max-width:380px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.3); }
+    .login-logo { font-size:40px; margin-bottom:8px; }
+    .login-title { font-family:var(--font-display); font-size:28px; color:var(--dark); margin-bottom:4px; }
+    .login-sub { font-size:13px; color:var(--muted); margin-bottom:28px; }
+    .login-err { background:var(--red-light); color:var(--red); padding:10px; border-radius:var(--radius-sm); font-size:13px; margin-bottom:12px; display:none; }
+
+    /* ---- Dashboard ---- */
+    #dashboard-screen { display:none; }
+    .dash-content { padding:20px; max-width:1300px; margin:0 auto; }
+
+    /* Stats */
+    .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:24px; }
+    .stat-card { background:white; border-radius:var(--radius); border:1px solid var(--border); padding:16px; text-align:center; box-shadow:0 2px 8px var(--shadow); }
+    .stat-num { font-family:var(--font-display); font-size:32px; color:var(--gold); font-weight:600; line-height:1; margin-bottom:4px; }
+    .stat-label { font-size:12px; color:var(--muted); font-weight:500; text-transform:uppercase; letter-spacing:0.5px; }
+    .stat-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+
+    /* Layout */
+    .dash-grid { display:grid; grid-template-columns:1fr 340px; gap:20px; }
+
+    /* Filters */
+    .filter-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; align-items:center; justify-content:space-between; }
+    .filter-group { display:flex; gap:6px; }
+    .filter-btn { padding:6px 14px; border-radius:20px; border:1.5px solid var(--border); background:white; font-size:13px; cursor:pointer; font-family:var(--font-body); transition:all 0.2s; }
+    .filter-btn.active { background:var(--charcoal); color:white; border-color:var(--charcoal); }
+
+    /* Room cards */
+    .rooms-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .room-card { background:white; border:1.5px solid var(--border); border-radius:var(--radius); padding:16px; cursor:pointer; transition:all 0.2s; }
+    .room-card:hover { border-color:var(--gold); box-shadow:0 4px 12px var(--shadow); }
+    .room-card.has-pending { border-color:#F5A623; border-width:2px; }
+    .room-card.vacant { opacity:0.55; }
+    .room-card-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+    .room-num { font-family:var(--font-display); font-size:26px; color:var(--dark); }
+    .room-occ { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:20px; font-size:11px; font-weight:600; }
+    .room-occ.occ { background:var(--green-light); color:var(--green); }
+    .room-occ.vac { background:var(--ivory); color:var(--muted); }
+    .room-guest { font-size:13px; font-weight:500; color:var(--dark); margin-bottom:4px; }
+    .room-bill-num { font-family:var(--font-display); font-size:18px; color:var(--gold); }
+    .room-alerts { display:flex; gap:5px; flex-wrap:wrap; margin-top:8px; }
+    .ralert { display:inline-flex; align-items:center; gap:3px; padding:3px 8px; border-radius:20px; font-size:11px; font-weight:600; }
+    .ralert-ord { background:var(--orange-light); color:var(--orange); }
+    .ralert-svc { background:var(--blue-light); color:var(--blue); }
+    .ralert-iss { background:var(--red-light); color:var(--red); }
+    .room-last { font-size:11px; color:var(--muted); margin-top:6px; }
+
+    /* Live feed */
+    .live-panel { position:sticky; top:70px; }
+    .feed-item { display:flex; gap:10px; padding:12px 0; border-bottom:1px solid var(--border); animation:feedIn 0.3s ease; }
+    .feed-item:last-child { border-bottom:none; }
+    @keyframes feedIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+    .feed-icon { width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+    .fi-order{background:var(--orange-light)} .fi-service{background:var(--blue-light)} .fi-issue{background:var(--red-light)}
+    .feed-body { flex:1; }
+    .feed-title { font-size:13px; font-weight:500; color:var(--dark); }
+    .feed-meta { font-size:11px; color:var(--muted); margin-top:2px; }
+    .feed-time { font-size:11px; color:var(--muted); white-space:nowrap; }
+
+    /* Room detail modal */
+    .det-bill-row { display:flex; justify-content:space-between; padding:8px 0; font-size:14px; border-bottom:1px solid var(--border); }
+    .det-bill-total { display:flex; justify-content:space-between; padding:12px 0 0; font-size:16px; font-weight:700; }
+    .action-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+    .det-item { background:white; border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px; margin-bottom:10px; }
+    .det-item-head { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+    .det-item-id { font-size:12px; font-weight:600; }
+    .det-item-time { font-size:11px; color:var(--muted); }
+    .det-item-body { font-size:13px; margin-bottom:6px; }
+
+    /* QR card */
+    .qr-box { background:var(--ivory); border-radius:var(--radius-sm); padding:16px; text-align:center; border:1px dashed var(--border); margin-bottom:10px; }
+    .qr-url { font-family:monospace; font-size:11px; color:var(--muted); word-break:break-all; background:var(--ivory); padding:8px; border-radius:6px; border:1px solid var(--border); }
+
+    @media(max-width:900px) { .dash-grid{grid-template-columns:1fr} .live-panel{position:static} .stats-row{grid-template-columns:1fr 1fr} }
+    @media(max-width:600px) { .rooms-grid{grid-template-columns:1fr} .stats-row{grid-template-columns:1fr 1fr} }
+  </style>
+</head>
+<body>
+
+<!-- ======== LOGIN ======== -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">👑</div>
+    <h1 class="login-title">Royal Suites</h1>
+    <p class="login-sub">Staff Management Portal</p>
+    <div class="login-err" id="login-err">Incorrect credentials. Please try again.</div>
+    <div class="form-group" style="text-align:left">
+      <label>Staff ID</label>
+      <input type="text" id="inp-staffid" placeholder="e.g. STAFF001" />
+    </div>
+    <div class="form-group" style="text-align:left">
+      <label>Password</label>
+      <input type="password" id="inp-pass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <button class="btn btn-primary btn-full btn-lg mt-8" onclick="doLogin()">Sign In →</button>
+    <p style="font-size:12px;color:var(--muted);margin-top:16px;">
+      ID: <code>STAFF001</code> &nbsp; Password: <code>staff2024</code>
+    </p>
+  </div>
+</div>
+
+<!-- ======== DASHBOARD ======== -->
+<div id="dashboard-screen">
+
+  <div class="hotel-header">
+    <div class="hotel-logo">
+      <div class="hotel-logo-icon">👑</div>
+      <div class="hotel-logo-text">Royal <span>Suites</span> <span style="font-size:14px;color:rgba(255,255,255,0.45);font-style:normal;">— Staff</span></div>
+    </div>
+    <div class="header-right">
+      <div class="conn-status">
+        <span class="conn-dot"></span>
+        <span>Live</span>
+      </div>
+      <span style="font-size:13px;color:rgba(255,255,255,0.5)" id="staff-name-label"></span>
+      <button class="btn btn-outline btn-sm" style="color:white;border-color:rgba(255,255,255,0.2);" onclick="toggleDarkMode()">🌓 Dark Mode</button>
+      <button class="btn btn-outline btn-sm" style="color:white;border-color:rgba(255,255,255,0.2);" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="dash-content">
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num" id="s-occ">0</div><div class="stat-label">Occupied Rooms</div></div>
+      <div class="stat-card"><div class="stat-num" id="s-pending">0</div><div class="stat-label">Pending Items</div><div class="stat-sub">Needs attention</div></div>
+      <div class="stat-card"><div class="stat-num" id="s-issues">0</div><div class="stat-label">Open Issues</div></div>
+      <div class="stat-card"><div class="stat-num" id="s-rev">₹0</div><div class="stat-label">Total Revenue</div></div>
+    </div>
+
+    <div class="dash-grid">
+
+      <!-- Rooms -->
+      <div>
+        <div class="filter-row">
+          <h2 style="font-family:var(--font-display);font-size:26px;">All Rooms</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <div class="filter-group">
+              <button class="filter-btn active" onclick="setFilter(this,'all')">All</button>
+              <button class="filter-btn" onclick="setFilter(this,'occupied')">Occupied</button>
+              <button class="filter-btn" onclick="setFilter(this,'pending')">⚠ Attention</button>
+              <button class="filter-btn" onclick="setFilter(this,'vacant')">Vacant</button>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="openSetupModal()">+ Check In Guest</button>
+          </div>
+        </div>
+        <div class="rooms-grid" id="rooms-grid"></div>
+      </div>
+
+      <!-- Live Feed + QR -->
+      <div class="live-panel">
+        <div class="card" style="max-height:480px;overflow-y:auto;">
+          <div class="card-header">
+            <div class="card-icon">📡</div>
+            <div class="card-title">Live Feed</div>
+          </div>
+          <div id="live-feed">
+            <div class="empty-state"><div class="empty-state-icon">📡</div><p>Waiting for guest activity…</p></div>
+          </div>
+        </div>
+
+        <!-- QR Generator -->
+        <div class="card mt-16">
+          <div class="card-header">
+            <div class="card-icon">📱</div>
+            <div class="card-title">QR Code Generator</div>
+          </div>
+          <div class="form-group">
+            <label>Select Room</label>
+            <select id="qr-sel" onchange="generateQR(this.value)">
+              <option value="">-- Choose Room --</option>
+            </select>
+          </div>
+          <div id="qr-out" style="display:none;">
+            <div class="qr-box">
+              <img id="qr-img" src="" width="150" height="150" alt="QR Code" />
+              <div style="font-size:13px;font-weight:600;margin-top:8px;color:var(--dark);">Room <span id="qr-room-lbl">—</span></div>
+              <div style="font-size:11px;color:var(--muted);">Royal Suites Guest Portal</div>
+            </div>
+            <div class="qr-url" id="qr-url-text"></div>
+            <button class="btn btn-outline btn-sm btn-full mt-12" onclick="printQR()">🖨 Print QR Code</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== MODAL: ROOM DETAIL ======== -->
+<div class="modal-overlay" id="modal-room">
+  <div class="modal modal-lg">
+    <button class="modal-close" onclick="closeModal('modal-room')">✕</button>
+    <h2 class="modal-title" id="room-det-title">Room —</h2>
+    <div data-tab-group="det">
+      <div class="tab-nav" data-tab-group="det">
+        <button class="tab-btn active" data-tab="det-ov" onclick="switchTab('det','det-ov')">Overview</button>
+        <button class="tab-btn" data-tab="det-ord" onclick="switchTab('det','det-ord')">Orders</button>
+        <button class="tab-btn" data-tab="det-svc" onclick="switchTab('det','det-svc')">Services</button>
+        <button class="tab-btn" data-tab="det-iss" onclick="switchTab('det','det-iss')">Issues</button>
+      </div>
+      <div class="tab-content active" data-tab="det-ov" data-tab-group="det" id="det-overview"></div>
+      <div class="tab-content" data-tab="det-ord" data-tab-group="det" id="det-orders"></div>
+      <div class="tab-content" data-tab="det-svc" data-tab-group="det" id="det-services"></div>
+      <div class="tab-content" data-tab="det-iss" data-tab-group="det" id="det-issues"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== MODAL: GUEST SETUP ======== -->
+<div class="modal-overlay" id="modal-setup">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-setup')">✕</button>
+    <h2 class="modal-title">Check In Guest</h2>
+    <div class="form-group">
+      <label>Room Number</label>
+      <select id="setup-room"></select>
+    </div>
+    <div class="form-group">
+      <label>Guest Name</label>
+      <input type="text" id="setup-name" placeholder="Full name" />
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Check-in</label><input type="date" id="setup-ci" /></div>
+      <div class="form-group"><label>Check-out</label><input type="date" id="setup-co" /></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Rate / Night (₹)</label><input type="number" id="setup-rate" value="3500" /></div>
+      <div class="form-group"><label>Nights</label><input type="number" id="setup-nights" value="1" min="1" /></div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-gold btn-full" onclick="saveGuest()">Save & Check In</button>
+      <button class="btn btn-danger btn-sm" onclick="checkoutRoom()" style="white-space:nowrap;">Checkout</button>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/utils.js"></script>
+<script>
+  let TOKEN = localStorage.getItem('rs_token') || null;
+  let STAFF = JSON.parse(localStorage.getItem('rs_staff') || 'null');
+  let allRooms = [];
+  let activeFilter = 'all';
+  let activeRoomNo = null;
+  let feedItems = [];
+  let pollTimer = null;
+
+  // ---- Socket.IO ----
+  const socket = io();
+  socket.on('connect', () => {
+    setConnStatus(true);
+    socket.emit('join_staff');
+  });
+  socket.on('disconnect', () => setConnStatus(false));
+
+  socket.on('new_order', ({ roomNo, order }) => {
+    addFeedItem('order', roomNo, `Food order`, order.items.map(i => `${i.qty}× ${i.name}`).join(', '), order.createdAt || new Date());
+    showToast(`🍽 New order from Room ${roomNo}`, 'info');
+    refreshDashboard();
+  });
+  socket.on('new_service', ({ roomNo, service }) => {
+    addFeedItem('service', roomNo, `${service.service.emoji} ${service.service.name}`, service.note || service.service.description, service.createdAt || new Date());
+    showToast(`🛎 Service request from Room ${roomNo}`, 'info');
+    refreshDashboard();
+  });
+  socket.on('new_issue', ({ roomNo, issue }) => {
+    addFeedItem('issue', roomNo, `🔧 ${issue.issueType}`, issue.description || '', issue.createdAt || new Date());
+    showToast(`⚠ Issue reported by Room ${roomNo}`, 'error');
+    refreshDashboard();
+  });
+  socket.on('order_status_changed', () => refreshDashboard());
+  socket.on('service_status_changed', () => refreshDashboard());
+  socket.on('issue_status_changed', () => refreshDashboard());
+  socket.on('room_update', ({ roomNo, action, paymentId }) => {
+    if (action === 'paid_checkout') {
+      showToast(`💰 Room ${roomNo} successfully paid via Razorpay (ID: ${paymentId}) and checked out.`, 'success');
+    }
+    refreshDashboard();
+  });
+
+  // ---- AUTH ----
+  async function doLogin() {
+    const staffId = document.getElementById('inp-staffid').value.trim();
+    const password = document.getElementById('inp-pass').value;
+    try {
+      const data = await API.post('/auth/login', { staffId, password });
+      TOKEN = data.token;
+      STAFF = data.staff;
+      localStorage.setItem('rs_token', TOKEN);
+      localStorage.setItem('rs_staff', JSON.stringify(STAFF));
+      document.getElementById('login-err').style.display = 'none';
+      showDashboard();
+    } catch(e) {
+      document.getElementById('login-err').style.display = 'block';
+      document.getElementById('login-err').textContent = e.error || 'Login failed';
+    }
+  }
+
+  function doLogout() {
+    TOKEN = null; STAFF = null;
+    localStorage.removeItem('rs_token');
+    localStorage.removeItem('rs_staff');
+    clearInterval(pollTimer);
+    document.getElementById('dashboard-screen').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('inp-pass').value = '';
+  }
+
+  function showDashboard() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('dashboard-screen').style.display = 'block';
+    document.getElementById('staff-name-label').textContent = STAFF?.name || '';
+    populateRoomSelects();
+    refreshDashboard();
+    pollTimer = setInterval(refreshDashboard, 10000);
+  }
+
+  // ---- Auto-login if token exists ----
+  if (TOKEN && STAFF) showDashboard();
+
+  // ---- Dark Mode ----
+  if (localStorage.getItem('rs_dark') === 'true') document.body.classList.add('dark-mode');
+  function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+    localStorage.setItem('rs_dark', document.body.classList.contains('dark-mode'));
+  }
+
+  // ---- Data ----
+  async function refreshDashboard() {
+    try {
+      allRooms = await API.get('/rooms', TOKEN);
+      renderStats();
+      renderRooms();
+    } catch(e) {
+      if (e.error && e.error.includes('Unauthorized')) doLogout();
+    }
+  }
+
+  function renderStats() {
+    const occupied = allRooms.filter(r => r.isOccupied).length;
+    const pending = allRooms.reduce((s,r) => s + r.pendingOrders + r.pendingServices, 0);
+    const issues = allRooms.reduce((s,r) => s + r.openIssues, 0);
+    const rev = allRooms.reduce((s,r) => s + r.bill.grand, 0);
+    document.getElementById('s-occ').textContent = occupied;
+    document.getElementById('s-pending').textContent = pending;
+    document.getElementById('s-issues').textContent = issues;
+    document.getElementById('s-rev').textContent = fmtCurrency(rev);
+  }
+
+  function renderRooms() {
+    let rooms = allRooms;
+    if (activeFilter === 'occupied') rooms = rooms.filter(r => r.isOccupied);
+    else if (activeFilter === 'vacant') rooms = rooms.filter(r => !r.isOccupied);
+    else if (activeFilter === 'pending') rooms = rooms.filter(r => r.pendingOrders + r.pendingServices + r.openIssues > 0);
+
+    const el = document.getElementById('rooms-grid');
+    if (!rooms.length) {
+      el.innerHTML = '<div style="grid-column:1/-1"><div class="empty-state"><div class="empty-state-icon">🚪</div><p>No rooms match this filter.</p></div></div>';
+      return;
+    }
+    el.innerHTML = rooms.map(r => {
+      const hasPending = r.pendingOrders + r.pendingServices + r.openIssues > 0;
+      return `
+        <div class="room-card ${r.isOccupied ? '' : 'vacant'} ${hasPending ? 'has-pending' : ''}" onclick="openRoomDetail(${r.roomNo})">
+          <div class="room-card-top">
+            <div class="room-num">${r.roomNo}</div>
+            <div class="room-occ ${r.isOccupied ? 'occ' : 'vac'}">${r.isOccupied ? '● Occupied' : '○ Vacant'}</div>
+          </div>
+          <div class="room-guest">${r.guestName || 'No guest'}</div>
+          <div class="room-bill-num">${fmtCurrency(r.bill.grand)}</div>
+          <div class="room-alerts">
+            ${r.pendingOrders ? `<span class="ralert ralert-ord">🍽 ${r.pendingOrders}</span>` : ''}
+            ${r.pendingServices ? `<span class="ralert ralert-svc">🛎 ${r.pendingServices}</span>` : ''}
+            ${r.openIssues ? `<span class="ralert ralert-iss">🔧 ${r.openIssues}</span>` : ''}
+          </div>
+          <div class="room-last">${r.lastActivity ? 'Last: ' + timeSince(r.lastActivity) : 'No activity'}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function setFilter(btn, f) {
+    activeFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderRooms();
+  }
+
+  // ---- Live Feed ----
+  function addFeedItem(type, roomNo, title, meta, ts) {
+    feedItems.unshift({ type, roomNo, title, meta, ts });
+    if (feedItems.length > 30) feedItems.pop();
+    renderFeed();
+  }
+
+  function renderFeed() {
+    const el = document.getElementById('live-feed');
+    if (!feedItems.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📡</div><p>Waiting for activity…</p></div>';
+      return;
+    }
+    const icons = { order: '🍽', service: '🛎', issue: '🔧' };
+    el.innerHTML = feedItems.map(f => `
+      <div class="feed-item">
+        <div class="feed-icon fi-${f.type}">${icons[f.type]}</div>
+        <div class="feed-body">
+          <div class="feed-title">Room ${f.roomNo}: ${f.title}</div>
+          ${f.meta ? `<div class="feed-meta">${f.meta}</div>` : ''}
+        </div>
+        <div class="feed-time">${timeSince(f.ts)}</div>
+      </div>
+    `).join('');
+  }
+
+  // ---- Room Detail ----
+  async function openRoomDetail(roomNo) {
+    activeRoomNo = roomNo;
+    document.getElementById('room-det-title').textContent = `Room ${roomNo}`;
+    await renderRoomDetail(roomNo);
+    openModal('modal-room');
+  }
+
+  async function renderRoomDetail(roomNo) {
+    try {
+      const rd = await API.get(`/rooms/${roomNo}`, TOKEN);
+      const r = rd.room;
+      const b = rd.bill;
+
+      // Overview
+      document.getElementById('det-overview').innerHTML = `
+        <div style="background:var(--ivory);border-radius:var(--radius-sm);padding:14px;margin-bottom:16px;">
+          <div style="font-family:var(--font-display);font-size:22px;margin-bottom:4px;">${r.guestName || 'No guest assigned'}</div>
+          <div style="font-size:13px;color:var(--muted);">
+            ${r.checkIn ? `Check-in: ${fmtDate(r.checkIn)}` : ''}
+            ${r.checkOut ? ` → Check-out: ${fmtDate(r.checkOut)}` : ''}
+            ${r.nights ? ` (${r.nights} night${r.nights > 1 ? 's' : ''})` : ''}
+          </div>
+        </div>
+        <div style="font-family:var(--font-display);font-size:16px;margin-bottom:10px;">Bill Summary</div>
+        <div class="det-bill-row"><span>🛏 Room (${r.nights || 1}n × ₹${(r.roomRate||3500).toLocaleString()})</span><span><b>${fmtCurrency(b.roomCharge)}</b></span></div>
+        <div class="det-bill-row"><span>🍽 Food & Beverages</span><span><b>${fmtCurrency(b.orderTotal)}</b></span></div>
+        <div class="det-bill-row"><span>🛎 Services</span><span><b>${fmtCurrency(b.serviceTotal)}</b></span></div>
+        <div class="det-bill-total"><span>Grand Total</span><span style="font-family:var(--font-display);font-size:22px;color:var(--gold);">${fmtCurrency(b.grand)}</span></div>
+        <div style="display:flex;gap:8px;margin-top:16px;">
+          <button class="btn btn-outline btn-sm" onclick="openSetupModal(${roomNo})">✏ Edit Guest</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmCheckout(${roomNo})">🗑 Checkout Room</button>
+        </div>
+      `;
+
+      // Orders
+      const orders = (rd.orders || []).slice().reverse();
+      document.getElementById('det-orders').innerHTML = orders.length ? orders.map(o => `
+        <div class="det-item">
+          <div class="det-item-head">
+            <div><div class="det-item-id">${o.orderId}</div><div class="det-item-time">${timeSince(o.createdAt)}</div></div>
+            ${statusBadge(o.status)}
+          </div>
+          <div class="det-item-body">${o.items.map(i => `${i.qty}× ${i.name}`).join(', ')}</div>
+          ${o.note ? `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">📝 ${o.note}</div>` : ''}
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-family:var(--font-display);font-size:16px;color:var(--gold);">${fmtCurrency(o.total)}</span>
+            <div class="action-row">
+              ${o.status === 'pending' ? `<button class="btn btn-sm btn-outline" onclick="updateStatus('orders','${o._id}','processing',${roomNo})">⚙ Processing</button>` : ''}
+              ${o.status !== 'delivered' && o.status !== 'cancelled' ? `<button class="btn btn-sm btn-gold" onclick="updateStatus('orders','${o._id}','delivered',${roomNo})">✓ Delivered</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('') : '<div class="empty-state"><div class="empty-state-icon">🍽</div><p>No orders.</p></div>';
+
+      // Services
+      const svcs = (rd.services || []).slice().reverse();
+      document.getElementById('det-services').innerHTML = svcs.length ? svcs.map(s => `
+        <div class="det-item">
+          <div class="det-item-head">
+            <div><div class="det-item-id">${s.service.emoji} ${s.service.name}</div><div class="det-item-time">${timeSince(s.createdAt)}</div></div>
+            ${statusBadge(s.status)}
+          </div>
+          ${s.note ? `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">📝 ${s.note}</div>` : ''}
+          ${s.service.price ? `<div style="font-size:13px;color:var(--gold);font-weight:600;margin-bottom:6px;">${fmtCurrency(s.service.price)}</div>` : ''}
+          <div class="action-row">
+            ${s.status === 'pending' ? `<button class="btn btn-sm btn-outline" onclick="updateStatus('services','${s._id}','processing',${roomNo})">⚙ Processing</button>` : ''}
+            ${s.status !== 'completed' && s.status !== 'cancelled' ? `<button class="btn btn-sm btn-gold" onclick="updateStatus('services','${s._id}','completed',${roomNo})">✓ Completed</button>` : ''}
+          </div>
+        </div>
+      `).join('') : '<div class="empty-state"><div class="empty-state-icon">🛎</div><p>No service requests.</p></div>';
+
+      // Issues
+      const issues = (rd.issues || []).slice().reverse();
+      document.getElementById('det-issues').innerHTML = issues.length ? issues.map(i => `
+        <div class="det-item">
+          <div class="det-item-head">
+            <div><div class="det-item-id">🔧 ${i.issueType}</div><div class="det-item-time">${timeSince(i.createdAt)}</div></div>
+            ${statusBadge(i.status)}
+          </div>
+          ${i.description ? `<div class="det-item-body">${i.description}</div>` : ''}
+          <div class="action-row">
+            ${i.status === 'open' ? `<button class="btn btn-sm btn-outline" onclick="updateStatus('issues','${i._id}','in-progress',${roomNo})">⚙ In Progress</button>` : ''}
+            ${i.status !== 'resolved' ? `<button class="btn btn-sm btn-gold" onclick="updateStatus('issues','${i._id}','resolved',${roomNo})">✓ Resolved</button>` : ''}
+          </div>
+        </div>
+      `).join('') : '<div class="empty-state"><div class="empty-state-icon">🔧</div><p>No issues.</p></div>';
+
+    } catch(e) { console.error(e); }
+  }
+
+  async function updateStatus(type, id, status, roomNo) {
+    try {
+      await API.patch(`/${type}/${id}/status`, { status }, TOKEN);
+      showToast(`Updated to ${status}`, 'success');
+      await renderRoomDetail(roomNo);
+      refreshDashboard();
+    } catch(e) {
+      showToast(e.error || 'Update failed', 'error');
+    }
+  }
+
+  async function confirmCheckout(roomNo) {
+    if (!confirm(`Checkout Room ${roomNo}? This will clear all guest data and records.`)) return;
+    try {
+      await API.del(`/rooms/${roomNo}/checkout`, TOKEN);
+      closeModal('modal-room');
+      refreshDashboard();
+      showToast(`Room ${roomNo} checked out`, 'info');
+    } catch(e) {
+      showToast(e.error || 'Checkout failed', 'error');
+    }
+  }
+
+  // ---- Guest Setup ----
+  function populateRoomSelects() {
+    const ROOM_NUMBERS = [101,102,103,104,201,202,203,204,301,302,303,304];
+    const opts = ROOM_NUMBERS.map(r => `<option value="${r}">Room ${r}</option>`).join('');
+    document.getElementById('qr-sel').innerHTML = '<option value="">-- Choose Room --</option>' + opts;
+    document.getElementById('setup-room').innerHTML = '<option value="">-- Select Room --</option>' + opts;
+  }
+
+  function openSetupModal(roomNo) {
+    closeModal('modal-room');
+    if (roomNo) {
+      document.getElementById('setup-room').value = roomNo;
+      const r = allRooms.find(x => x.roomNo === roomNo);
+      if (r) {
+        document.getElementById('setup-name').value = r.guestName || '';
+        document.getElementById('setup-ci').value = r.checkIn ? r.checkIn.split('T')[0] : '';
+        document.getElementById('setup-co').value = r.checkOut ? r.checkOut.split('T')[0] : '';
+        document.getElementById('setup-rate').value = r.roomRate || 3500;
+        document.getElementById('setup-nights').value = r.nights || 1;
+      }
+    }
+    openModal('modal-setup');
+  }
+
+  async function saveGuest() {
+    const roomNo = parseInt(document.getElementById('setup-room').value);
+    const guestName = document.getElementById('setup-name').value.trim();
+    if (!roomNo) { showToast('Please select a room', 'error'); return; }
+    if (!guestName) { showToast('Guest name required', 'error'); return; }
+    try {
+      await API.put(`/rooms/${roomNo}`, {
+        guestName,
+        checkIn: document.getElementById('setup-ci').value,
+        checkOut: document.getElementById('setup-co').value,
+        roomRate: parseInt(document.getElementById('setup-rate').value) || 3500,
+        nights: parseInt(document.getElementById('setup-nights').value) || 1
+      }, TOKEN);
+      closeModal('modal-setup');
+      refreshDashboard();
+      showToast(`Guest checked in to Room ${roomNo}`, 'success');
+    } catch(e) {
+      showToast(e.error || 'Save failed', 'error');
+    }
+  }
+
+  async function checkoutRoom() {
+    const roomNo = parseInt(document.getElementById('setup-room').value);
+    if (!roomNo) { showToast('Please select a room', 'error'); return; }
+    if (!confirm(`Checkout Room ${roomNo}?`)) return;
+    try {
+      await API.del(`/rooms/${roomNo}/checkout`, TOKEN);
+      closeModal('modal-setup');
+      refreshDashboard();
+      showToast(`Room ${roomNo} checked out`, 'info');
+    } catch(e) {
+      showToast(e.error || 'Checkout failed', 'error');
+    }
+  }
+
+  // ---- QR Generator ----
+  function generateQR(roomNo) {
+    if (!roomNo) { document.getElementById('qr-out').style.display = 'none'; return; }
+    const url = `${window.location.origin}/guest?room=${roomNo}`;
+    document.getElementById('qr-url-text').textContent = url;
+    document.getElementById('qr-room-lbl').textContent = roomNo;
+    document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(url)}&color=1C1A17&bgcolor=FFFEF9`;
+    document.getElementById('qr-out').style.display = 'block';
+  }
+
+  function printQR() {
+    const roomNo = document.getElementById('qr-sel').value;
+    const url = document.getElementById('qr-url-text').textContent;
+    const w = window.open('', '_blank');
+    w.document.write(`<!DOCTYPE html><html><head><title>QR Room ${roomNo}</title>
+      <style>body{font-family:Georgia,serif;text-align:center;padding:40px}h2{font-size:32px}p{color:#666;font-size:14px;margin:4px 0}img{margin:20px auto;display:block}.url{font-family:monospace;font-size:11px;color:#999;word-break:break-all;max-width:300px;margin:0 auto}</style>
+      </head><body>
+      <h2>👑 Royal Suites</h2><p>Room ${roomNo} — Guest Portal</p>
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(url)}&color=1C1A17&bgcolor=FFFEF9" width="250" height="250"/>
+      <p><strong>Scan to access your room portal</strong></p>
+      <div class="url">${url}</div>
+      <script>window.print();<\/script></body></html>`);
+  }
+</script>
+</body>
+</html>

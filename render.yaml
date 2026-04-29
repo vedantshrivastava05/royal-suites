@@ -1,0 +1,31 @@
+# =============================================
+# Royal Suites - Render Deployment Config
+# =============================================
+
+services:
+  - type: web
+    name: royal-suites-hotel
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: MONGODB_URI
+        sync: false          # Set manually in Render dashboard
+      - key: JWT_SECRET
+        generateValue: true  # Render auto-generates a secure value
+      - key: HOTEL_NAME
+        value: Royal Suites
+      - key: BASE_URL
+        fromService:
+          type: web
+          name: royal-suites-hotel
+          property: host
+
+databases: []   # Using external MongoDB Atlas

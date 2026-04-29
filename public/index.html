@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Suites – Hotel Management System</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    body { min-height:100vh; background:var(--charcoal); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; }
+    .lcard { background:white; border-radius:24px; padding:48px 40px; width:100%; max-width:460px; text-align:center; box-shadow:0 24px 80px rgba(0,0,0,0.4); position:relative; overflow:hidden; }
+    .lcard::before { content:''; position:absolute; top:0;left:0;right:0; height:4px; background:linear-gradient(90deg,var(--gold),var(--gold-light),var(--gold)); }
+    .l-icon { width:70px;height:70px; background:linear-gradient(135deg,var(--charcoal),#3A3020); border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:34px; margin:0 auto 12px; box-shadow:0 8px 24px rgba(0,0,0,0.15); }
+    .l-name { font-family:var(--font-display); font-size:38px; color:var(--dark); }
+    .l-name span { color:var(--gold); font-style:italic; }
+    .l-tag { font-size:13px; color:var(--muted); margin-top:4px; letter-spacing:3px; text-transform:uppercase; }
+    .l-div { width:60px; height:1px; background:linear-gradient(90deg,transparent,var(--gold),transparent); margin:24px auto; }
+    .l-desc { font-size:14px; color:var(--muted); line-height:1.7; margin-bottom:32px; }
+    .portal-btn { display:flex; align-items:center; gap:14px; padding:16px 20px; border-radius:var(--radius); text-decoration:none; transition:all 0.25s; margin-bottom:12px; border:1.5px solid var(--border); background:white; }
+    .portal-btn:hover { transform:translateY(-2px); box-shadow:0 6px 20px var(--shadow-md); }
+    .pb-dark { background:linear-gradient(135deg,var(--charcoal),#3A3020); border-color:transparent; color:white; }
+    .pb-dark:hover { box-shadow:0 6px 20px rgba(28,26,23,0.3); }
+    .pb-icon { width:44px;height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+    .pb-dark .pb-icon { background:rgba(255,255,255,0.1); }
+    .pb-light .pb-icon { background:var(--gold-pale); }
+    .pb-text { text-align:left; flex:1; }
+    .pb-title { font-size:15px; font-weight:600; }
+    .pb-sub { font-size:12px; opacity:0.6; margin-top:2px; }
+    .pb-arr { font-size:18px; opacity:0.4; }
+    .note { margin-top:24px; padding:14px; background:var(--ivory); border-radius:var(--radius-sm); border:1px solid var(--border); font-size:12px; color:var(--muted); text-align:left; }
+    .note strong { color:var(--dark); display:block; margin-bottom:6px; }
+    .footer { margin-top:24px; font-size:11px; color:rgba(255,255,255,0.25); letter-spacing:1px; }
+    code { background:rgba(0,0,0,0.06); padding:1px 5px; border-radius:3px; font-size:11px; }
+  </style>
+</head>
+<body>
+  <div class="lcard">
+    <div class="l-icon">👑</div>
+    <h1 class="l-name">Royal <span>Suites</span></h1>
+    <p class="l-tag">Hotel Management System</p>
+    <div class="l-div"></div>
+    <p class="l-desc">A complete digital hotel portal. Guests scan a QR code in their room to order food, request services and report issues — staff see everything live.</p>
+
+    <a href="/guest?room=101" class="portal-btn pb-dark">
+      <div class="pb-icon">🛏</div>
+      <div class="pb-text"><div class="pb-title">Guest Portal</div><div class="pb-sub">Demo: Room 101</div></div>
+      <div class="pb-arr">→</div>
+    </a>
+
+    <a href="/staff" class="portal-btn pb-light" style="color:var(--dark)">
+      <div class="pb-icon">🏨</div>
+      <div class="pb-text"><div class="pb-title">Staff Dashboard</div><div class="pb-sub">Login required</div></div>
+      <div class="pb-arr">→</div>
+    </a>
+
+    <div class="note">
+      <strong>🚀 Getting Started</strong>
+      <b>1.</b> Copy <code>.env.example</code> → <code>.env</code> and set your MongoDB URI<br>
+      <b>2.</b> Run <code>npm install</code> then <code>npm run seed</code> to seed demo data<br>
+      <b>3.</b> Run <code>npm run dev</code> — open <code>localhost:3000</code><br><br>
+      <b>Staff login:</b> ID <code>STAFF001</code> · Password <code>staff2024</code><br>
+      <b>Guest URL pattern:</b> <code>/guest?room=101</code> (change room number per QR)
+    </div>
+  </div>
+  <p class="footer">ROYAL SUITES © 2024 · ALL RIGHTS RESERVED</p>
+</body>
+</html>

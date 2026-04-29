@@ -1,0 +1,21 @@
+{
+  "name": "Royal Suites",
+  "short_name": "Royal Suites",
+  "description": "Royal Suites Guest Portal",
+  "start_url": "/guest?room=101",
+  "display": "standalone",
+  "background_color": "#FDFAF4",
+  "theme_color": "#1C1A17",
+  "icons": [
+    {
+      "src": "https://api.qrserver.com/v1/create-qr-code/?size=192x192&data=royal",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://api.qrserver.com/v1/create-qr-code/?size=512x512&data=royal",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
